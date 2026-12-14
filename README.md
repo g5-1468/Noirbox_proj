@@ -108,21 +108,65 @@ noirbox_proj/
 
 ## How to run
 
-```bash
-# 1. Database, run once (this rebuilds the database from scratch)
-mysql -u root -p < database/01_schema.sql
-mysql -u root -p < database/02_triggers.sql
-mysql -u root -p < database/03_sample_data.sql
-mysql -u root -p < database/04_procedures_functions.sql
+Open the folder `D:\noirbox_proj` in VS Code and press `` Ctrl+` `` for the terminal. It opens in
+PowerShell, so the commands below follow that shell.
 
-# 2. Java API (keep this window open)
-cd java-app && serve.bat
+**1. Database, run once.** This rebuilds the database from scratch. MySQL is not on the
+PATH, so use the full path of the client. PowerShell does not accept `<`, so use `SOURCE`.
 
-# 3. Website
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "SOURCE D:/noirbox_proj/database/01_schema.sql"
+```
+
+Run the same line for `02_triggers.sql`, then `03_sample_data.sql`, then
+`04_procedures_functions.sql`. Type your MySQL password when it asks.
+
+**2. Java API.** This window stays open, because the API is a server. It listens on port
+8080.
+
+```powershell
+cd D:\noirbox_proj\java-app
+.\serve.bat
+```
+
+The API answers on <http://localhost:8080/api/health>.
+
+**3. Website.** Press `+` in the terminal panel to open a second terminal, then run:
+
+```powershell
+cd D:\noirbox_proj
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API answers on <http://localhost:8080/api/health>.
+Open <http://localhost:5173>. To stop a server, click its terminal and press `Ctrl+C`.
+
+**Java console program and tests**
+
+```powershell
+cd D:\noirbox_proj\java-app
+.\run.bat
+.\run-tests.bat
+```
+
+**Website tests**
+
+```powershell
+cd D:\noirbox_proj
+npm test
+```
+
+The database login for Java is in `java-app\config\db.properties`. Change the user and the
+password there if they differ from your MySQL. In Git Bash, use `./serve.bat` instead of
+`.\serve.bat`.
+
+**If the site shows no films**
+
+The page is empty when the sample data is missing. The API still answers, so this is easy
+to miss. Run the four SQL files again in the order above. To check, open MySQL and run
+`SELECT COUNT(*) FROM noirbox_db.movie;` — the answer must be 12.
+
+The API window prints `NOIRBOX API is running` and then waits. That is normal: it is a
+server and it runs until you press `Ctrl+C` in its window.
 
 ---
 
