@@ -22,9 +22,9 @@ mysql -u root -p < database/03_sample_data.sql
 mysql -u root -p < database/04_procedures_functions.sql
 ```
 
-`database/load_db.bat` runs steps 1–4 in one MySQL session and asks for the root
-password once. It drops and recreates `noirbox_db`, so use it only when a rebuild is
-intended. Run `05_use_cases.sql` separately for the demonstration/report queries. UC13
+`database/load_db.bat` runs `load_all.sql` (steps 1–4) in one MySQL session and asks for
+the root password once. It drops and recreates `noirbox_db`, so use it only when a rebuild
+is intended. Run `05_use_cases.sql` separately for the demonstration/report queries. UC13
 deliberately produces duplicate-key error 1062 to demonstrate the constraint and
 rollback; in the MySQL CLI use `mysql --force` so later statements, including the
 rollback proof, still run. The checked-in UC01–UC17 screenshots show the captured output.

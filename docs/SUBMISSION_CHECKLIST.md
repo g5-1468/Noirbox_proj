@@ -109,10 +109,12 @@ npm run build     # production build
 
 - [x] Database schema, trigger, sample-data and stored-program setup completed against the local MySQL instance.
 - [x] `docs/screenshots/UC01.png` through `UC17.png` are present.
-- [ ] Run `database/05_use_cases.sql` using `mysql --force`; verify UC13's expected error 1062 is followed by zero rows from its rollback proof.
-- [ ] `java-app/run-tests.bat` prints `ALL TESTS PASSED`.
-- [ ] `Project-1-main`: `npm test` passes and `npm run build` succeeds.
-- [x] Report PDFs are exported; DBMS report uses the required academic formatting and numbered figures.
+- [x] Replayed `database/01..05` on a disposable MySQL database. UC13 returned the expected duplicate-key error 1062 and its rollback proof returned zero booking and seat rows (15 Dec 2026).
+- [x] `java-app/run-tests.bat` prints `ALL TESTS PASSED` (26 checks, 0 failed, 15 Dec 2026).
+- [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
+- [ ] Regenerate `docs/FEE_Report.pdf` from the updated markdown; local headless Chrome and Edge PDF launch both failed in this environment.
+- [x] The DBMS and Java report PDFs exist and use the required academic formatting and numbered figures.
+- [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
 - [ ] Push the reviewed changes to GitHub and confirm the default branch contains them.
 - [ ] Deploy the Vercel frontend, then verify its home route and `/api/health` proxy.
 - [ ] Confirm the hosted URL works from the presentation network.

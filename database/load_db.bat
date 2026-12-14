@@ -13,7 +13,7 @@ if not exist "%MYSQL%" set "MYSQL=mysql"
 echo Loading the database from %CD%\database ...
 echo.
 
-"%MYSQL%" -u root -p -e "SOURCE %CD%\database\01_schema.sql; SOURCE %CD%\database\02_triggers.sql; SOURCE %CD%\database\03_sample_data.sql; SOURCE %CD%\database\04_procedures_functions.sql"
+"%MYSQL%" -u root -p < "%~dp0load_all.sql"
 if errorlevel 1 goto failed
 
 echo.
