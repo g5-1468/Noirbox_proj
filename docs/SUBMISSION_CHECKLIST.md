@@ -114,7 +114,8 @@ npm run build     # production build
 - [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
 - [x] All three report PDFs exist; the report sources and PDF exports are aligned and use the required academic formatting and numbered figures.
 - [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
-- [ ] Push the reviewed changes to GitHub and confirm the default branch contains them.
+- [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `389685e`, 15 Dec 2026).
+- [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
 - [ ] Deploy the Vercel frontend, then verify its home route and `/api/health` proxy.
 - [ ] Confirm the hosted URL works from the presentation network.
 - [ ] Every member can explain one file without notes.
