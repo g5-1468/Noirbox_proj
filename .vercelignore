@@ -1,0 +1,16 @@
+java-app/
+database/
+docs/
+hosted/
+noirbox_basic/
+viva-prep/
+NOIRBOX*
+*.py
+.cloud-attachments/
+.githooks/
+.vscode/
+.freebuff
+.fb/
+*.log
+Project-1-main/dist/
+

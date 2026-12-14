@@ -1,7 +1,7 @@
 # NOIRBOX — Online Movie Ticket Booking System
 
-**Current hosted website:** <https://noirbox-cinema-g6br4p.freebuff.site>
-**Vercel frontend:** configured in `vercel.json` (requires a linked Vercel account to deploy).
+**Vercel production website:** <https://noirboxproj.vercel.app>
+**Freebuff hosted backend/site:** <https://noirbox-cinema-g6br4p.freebuff.site>
 
 One project, four parts: the project overview, then the DBMS part, the Java part and the
 Front End part.

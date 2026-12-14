@@ -114,10 +114,10 @@ npm run build     # production build
 - [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
 - [x] All three report PDFs exist; the report sources and PDF exports are aligned and use the required academic formatting and numbered figures.
 - [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
-- [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `389685e`, 15 Dec 2026).
+- [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `d139775`, 15 Dec 2026).
 - [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
-- [ ] Deploy the Vercel frontend, then verify its home route and `/api/health` proxy.
-- [ ] Confirm the hosted URL works from the presentation network.
+- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; `/`, `/movies`, `/api/health`, `/api/cities` and `/api/movies` returned HTTP 200 (15 Dec 2026).
+- [ ] Recheck the production URL from the presentation network before the evaluation.
 - [ ] Every member can explain one file without notes.
 - [ ] Each student verifies their own contribution and follows the AI-use policy in the course circulars.
 

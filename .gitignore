@@ -39,3 +39,6 @@ reports/
 # hosted build output + local wrangler state
 hosted/public/
 hosted/.wrangler/
+
+.vercel
+
