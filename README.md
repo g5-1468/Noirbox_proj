@@ -441,7 +441,9 @@ HTTP 409 and the page asks for other seats.
   `vercel.json` configures Vercel to build and serve the React frontend, proxy `/api/*` to
   the current hosted API, and route page URLs to the SPA. The frontend is on Vercel while
   the production API and database remain on the configured hosted service. Local
-  development defaults to the Java API on port 8080.
+  development defaults to the Java API on port 8080. The current Vercel production build
+  was uploaded from the CLI. Vercel could not connect this project to the GitHub repository,
+  so future GitHub pushes will need a manual Vercel deploy until that integration is linked.
 
 ## Mapping to the evaluation criteria
 

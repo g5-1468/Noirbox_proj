@@ -116,7 +116,8 @@ npm run build     # production build
 - [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
 - [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `d139775`, 15 Dec 2026).
 - [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
-- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; `/`, `/movies`, `/api/health`, `/api/cities` and `/api/movies` returned HTTP 200 (15 Dec 2026).
+- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; `/`, `/movies`, `/api/health`, `/api/cities`, `/api/movies`, `/api/shows`, show seats, and movie reviews returned HTTP 200 (15 Dec 2026).
+- [ ] Link the GitHub repository in Vercel to enable deploy-on-push; CLI deployment works, but Vercel rejected the repository connection.
 - [ ] Recheck the production URL from the presentation network before the evaluation.
 - [ ] Every member can explain one file without notes.
 - [ ] Each student verifies their own contribution and follows the AI-use policy in the course circulars.
