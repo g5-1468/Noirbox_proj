@@ -1,7 +1,6 @@
 ---
-subject: Database Management System Project Report
+subject: Database Management System
 title: Noirbox – Online Movie Ticket Booking
-supervisor: Dr. Neha Gupta
 group: Group G5
 members: Bhavesh (2510990436); Keshav Gupta (2510990405); Devansh (2510991468); Ruhaan (2510990135)
 ---

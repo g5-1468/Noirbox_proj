@@ -1,5 +1,5 @@
 ---
-subject: Front End Engineering-II Project Report
+subject: Front End Engineering-II
 title: Noirbox – Online Movie Ticket Booking
 supervisor: Dr. Neha Gupta
 group: Group G5

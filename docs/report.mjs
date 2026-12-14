@@ -236,20 +236,21 @@ const CSS = `
   th { background: #eee; font-weight: bold; }
   .caption { margin: 4pt 0 0; font-size: 10.5pt; text-align: center; }
 
-  .cover { text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .cover .logo { display: block; width: 58mm; margin: 0 auto 9mm; }
-  .cover .subject { font-size: 15pt; font-weight: bold; }
-  .cover .batch { font-size: 12pt; margin-top: 3pt; }
-  .cover .bigtitle { font-size: 24pt; font-weight: bold; line-height: 1.3;
-                     margin: 24mm auto 0; max-width: 150mm; }
-  .cover .by { display: table; width: 100%; margin: 26mm auto 0; max-width: 155mm;
+  .cover { text-align: center; }
+  .cover > * { position: absolute; left: 20mm; right: 20mm; }
+  .cover .subject { top: 25.2mm; font-size: 27pt; font-weight: bold; }
+  .cover .kind { top: 46.5mm; font-size: 21pt; }
+  .cover .batch { top: 60.1mm; font-size: 21pt; }
+  .cover .bigtitle { top: 87.4mm; font-size: 19.5pt; font-weight: normal; }
+  .cover .logo { top: 120.5mm; left: 50%; right: auto; width: 58mm; margin-left: -29mm; }
+  .cover .by { top: 163.5mm; left: 23mm; right: 23mm; display: table; text-align: left;
                font-size: 12pt; }
-  .cover .col { display: table-cell; width: 50%; text-align: left; vertical-align: top; }
+  .cover .col { display: table-cell; vertical-align: top; }
+  .cover .col:first-child { width: 96mm; }
   .cover .label { font-weight: bold; }
-  .cover .who { margin-top: 2pt; }
-  .cover .foot { margin-top: auto; padding-top: 12mm; }
-  .cover .dept { font-weight: bold; }
-  .cover .univ { margin-top: 2pt; max-width: 160mm; margin-left: auto; margin-right: auto; }
+  .cover .name { margin-top: 1mm; }
+  .cover .name.first { margin-top: 7.5mm; }
+  .cover .foot { top: 216mm; font-size: 13.5pt; font-weight: bold; line-height: 1.25; }
 
   .abstracttitle, .toctitle { font-size: 16pt; font-weight: bold; text-align: center;
                               margin: 0 0 14pt; }
@@ -394,24 +395,25 @@ function coverHtml(meta, baseDir) {
   const members = (meta.members || '').split(';').map((m) => m.trim()).filter(Boolean)
   const logo = meta.logo || 'assets/chitkara-logo.svg'
   return `<div class="sheet cover" data-page="1">
-  ${imageTag(logo, 'Chitkara University', baseDir).replace('<img ', '<img class="logo" ')}
   <div class="subject">${esc(meta.subject || '')}</div>
+  <div class="kind">${esc(meta.kind || 'Project Report')}</div>
   <div class="batch">${esc(meta.batch || 'Semester-III (Batch-2025)')}</div>
   <div class="bigtitle">${esc(meta.title || '')}</div>
+  ${imageTag(logo, 'Chitkara University', baseDir).replace('<img ', '<img class="logo" ')}
   <div class="by">
     <div class="col">
       <div class="label">Supervised By:</div>
-      <div class="who">${esc(meta.supervisor || '')}</div>
+      ${meta.supervisor ? `<div class="name">${esc(meta.supervisor)}</div>` : ''}
     </div>
     <div class="col">
-      <div class="label">Submitted By:</div>
-      <div class="who">${esc(meta.group || 'Group G5')}</div>
-      ${members.map((m) => `<div class="who">${esc(m)}</div>`).join('\n      ')}
+      <div class="label">Submitted By:&nbsp; ${esc(meta.group || 'Group G5')}</div>
+      ${members.map((m, n) => `<div class="name${n === 0 ? ' first' : ''}">${esc(m)}</div>`).join('\n      ')}
     </div>
   </div>
   <div class="foot">
-    <div class="dept">${esc(meta.department || 'Department of Computer Science and Engineering')}</div>
-    <div class="univ">${esc(meta.university || 'Chitkara University Institute of Engineering & Technology, Chitkara University, Punjab')}</div>
+    <div>${esc(meta.department || 'Department of Computer Science and Engineering')}</div>
+    <div>Chitkara University Institute of Engineering &amp; Technology,</div>
+    <div>Chitkara University, Punjab</div>
   </div>
 </div>`
 }
