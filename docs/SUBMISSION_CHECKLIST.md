@@ -112,11 +112,13 @@ npm run build     # production build
 - [x] Replayed `database/01..05` on a disposable MySQL database. UC13 returned the expected duplicate-key error 1062 and its rollback proof returned zero booking and seat rows (15 Dec 2026).
 - [x] `java-app/run-tests.bat` prints `ALL TESTS PASSED` (26 checks, 0 failed, 15 Dec 2026).
 - [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
+- [x] Production dependencies are patched to Vite 8.4.3 and React Router 7.18.7; the lockfile is on GitHub `main` (commit `c6d3722`). `npm audit --omit=dev` reports 0 vulnerabilities.
+- [ ] Full dependency audit still reports 18 moderate findings in the Jest/Babel test toolchain; no high or critical findings remain.
 - [x] All three report PDFs exist; the report sources and PDF exports are aligned and use the required academic formatting and numbered figures.
 - [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
 - [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `d139775`, 15 Dec 2026).
 - [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
-- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; `/`, `/movies`, `/api/health`, `/api/cities`, `/api/movies`, `/api/shows`, show seats, and movie reviews returned HTTP 200 (15 Dec 2026).
+- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; after the dependency update, `/`, `/api/health`, and `/api/movies` returned HTTP 200 (15 Dec 2026). Earlier smoke checks also passed `/movies`, cities, shows, show seats and reviews.
 - [ ] Link the GitHub repository in Vercel to enable deploy-on-push; CLI deployment works, but Vercel rejected the repository connection.
 - [ ] Recheck the production URL from the presentation network before the evaluation.
 - [ ] Every member can explain one file without notes.
