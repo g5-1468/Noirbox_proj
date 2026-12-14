@@ -20,7 +20,7 @@ same service classes, so the rule exists once.
 
 The program has eight packages and fifteen endpoints, with twenty-six automated checks over
 seat validation, the JSON writer and the custom exceptions. In the evaluation the console
-listed twelve films and drew the 136 seat map with two seats marked booked, and three threads
+listed twelve films and drew the 136 seat map with two seats marked booked. Three threads
 that asked for one seat produced exactly one success. The API answered 201 with the new
 booking, 409 for the repeat and 200 for the cancellation, and the seat counter returned to
 its first value. We did not test heavy traffic or a real payment gateway.
@@ -243,7 +243,7 @@ Caption: The call sequence of one booking, with the transaction boundary in the 
 ## 3.4 Data access with JDBC
 
 Every query is a `PreparedStatement` with question marks, and the values arrive as
-parameters. `JdbcHelper` wraps the repeated part: it runs a query, maps each row with a
+parameters. `JdbcHelper` wraps the repeated part. It runs a query, maps each row with a
 lambda and returns a `List<T>`. The mapper is the functional interface `RowMapper<T>`, so a
 data access class writes `resultSet -> new Movie(...)` instead of a loop. The helper also
 closes the statement and the result set through try-with-resources, so a failure does not
@@ -255,11 +255,11 @@ one place and the SQL in another.
 
 ## 3.5 Transactions and concurrency
 
-`BookingService` is the class that owns the transaction. It checks the input, checks the
-booked seats, locks the screening row, reads the price of each seat, inserts the booking,
-inserts the seats and commits. The `catch` block rolls back and rethrows a
-`SeatUnavailableException` when the database reports a duplicate seat. The exception is
-checked, so the caller must decide what to tell the user.
+`BookingService` owns the transaction. It checks the input, checks the booked seats, locks
+the screening row, reads the price of each seat, inserts the booking, inserts the seats and
+commits. The `catch` block rolls back and rethrows a `SeatUnavailableException` when the
+database reports a duplicate seat. The exception is checked, so the caller must decide what
+to tell the user.
 
 Isolation comes from the row lock. The second request waits on the same screening row until
 the first transaction ends, then reads the new count and the new seats. If two requests

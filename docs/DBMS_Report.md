@@ -478,9 +478,9 @@ Caption: Screenings that have no booking, found with NOT EXISTS.
 ## 4.11 The three views
 
 The eleventh use case reads each view. `v_show_details` returns the screening with the film,
-the theatre and the city in one row, `v_movie_rating` returns the audience numbers per film,
+the theatre and the city in one row. `v_movie_rating` returns the audience numbers per film,
 and `v_booking_summary` returns one row per booking. The output shows the columns of the
-three views and proves that each one returns current data.
+three views, and it proves that each one returns current data.
 
 ![UC11 output](screenshots/UC11.png)
 
@@ -489,8 +489,8 @@ Caption: Output of the three views created in the schema.
 ## 4.12 One booking with all its seats
 
 The twelfth use case returns a booking as a single line. It joins the seats of the booking
-and groups them with `GROUP_CONCAT`, so the list of seats arrives in one column next to the
-customer, the film and the amount. This is the shape that the ticket page needs.
+and groups them with `GROUP_CONCAT`, so the seat list arrives in one column next to the
+customer, the film and the amount. The ticket page needs exactly this shape.
 
 ![UC12 output](screenshots/UC12.png)
 

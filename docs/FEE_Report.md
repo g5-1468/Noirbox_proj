@@ -320,10 +320,10 @@ Caption: The catalogue with the search box, the filters and the sort menu.
 
 ## 4.3 Film details
 
-The details page showed the poster, the tagline, the rating, the genres, the language and the
-duration, with separate actions for the trailer, the tickets and the reviews. The page also
-listed the cinemas of the current city, which let us confirm that a screening existed before
-opening the schedule.
+The details page showed the poster, the tagline, the rating, the genres, the language and
+the duration. The trailer, the tickets and the reviews each had their own action. The page
+also listed the cinemas of the current city, which let us confirm that a screening existed
+before opening the schedule.
 
 ![Film details page](screenshots/site-details.jpg)
 
@@ -331,10 +331,10 @@ Caption: The details of one film, with its booking actions.
 
 ## 4.4 Showtimes
 
-The schedule grouped the times under each cinema and began the date strip on the current day.
-Each time button carried the format and the base fare, so two screenings of the same film
-could be compared within one date. The selected cinema was PVR Luxe Palladium, with a 2D
-screening at 10:15 AM and 7:30 PM at 220 rupees and a 3D screening at 280 rupees.
+The schedule grouped the times under each cinema, and the date strip began on the current
+day. Each time button carried the format and the base fare, so two screenings of the same
+film could be compared within one date. The selected cinema was PVR Luxe Palladium, with a
+2D screening at 10:15 AM and 7:30 PM at 220 rupees, and a 3D screening at 280 rupees.
 
 ![Showtimes page](screenshots/site-showtimes.jpg)
 
@@ -343,10 +343,9 @@ Caption: The screenings of one film in Mumbai, grouped by theatre.
 ## 4.5 Seat selection
 
 The seat page showed the film, the date, the time and the format above the map, and the
-summary on the right. The counter read 134 of 136 seats available, and the two grey seats
-were A1 and A2, which are the two rows of `booking_seat` in the database. The legend named
-the three states, and the checkout button was disabled with a message asking for at least one
-seat.
+summary on the right. The counter read 134 of 136 seats available. The two grey seats were
+A1 and A2, the two rows of `booking_seat` in the database. The legend named the three
+states, and the checkout button was disabled with a message asking for at least one seat.
 
 ![Seat selection page](screenshots/site-seats.jpg)
 
