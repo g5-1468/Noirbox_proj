@@ -7,40 +7,39 @@ members: Bhavesh (2510990436); Keshav Gupta (2510990405); Devansh (2510991468); 
 
 # Abstract
 
-Noirbox sells cinema tickets, so the database has to keep three promises at once. A
-booking is stored once. A seat of one screening is sold to one person only. The seat count
-and the reports stay correct without anyone typing them by hand.
+Noirbox sells cinema tickets. That puts three promises on the database, all at the same
+time. A booking is stored once. A seat of a screening goes to one person only. The seat
+count and the reports stay right without anyone typing them.
 
-The schema has twelve tables in third normal form, three views, three triggers, four functions
-and four stored procedures. A booking runs inside one transaction that locks the screening
-row, and a unique key on the pair of screening and seat rejects a second sale of the same
+The schema holds twelve tables in third normal form, three views, three triggers, four
+functions and four stored procedures. A booking runs in one transaction that locks the
+screening row. A unique key on the screening and seat pair rejects a second sale of the same
 seat. If any step fails, the transaction rolls back and nothing is left behind.
 
-We tested the database with seventeen use cases on MySQL 8.0.46, using six cities, ten
-theatres, twelve films and 309 screenings. Each case behaved as designed. The booking
-procedure reduced the available count by the number of seats in the same transaction. A
-repeated request for the same seat failed with error 1062 and left no partial booking.
-Cancelling restored the count, and `EXPLAIN` showed the show listing using the index on film
+We tested the database with seventeen use cases on MySQL 8.0.46, on six cities, ten
+theatres, twelve films and 309 screenings. Every case behaved as designed. The booking
+procedure cut the available count by the number of seats, inside the same transaction. A
+repeated request for the same seat failed with error 1062 and left no partial booking. A
+cancellation put the count back. `EXPLAIN` showed the show listing using the index on film
 and date instead of reading the whole table. The sample data is small, so we did not measure
-concurrent load, backup schedules or long-term growth.
+concurrent load, backup schedules or growth over time.
 
 # 1. Introduction
 
 ## 1.1 Background
 
-A cinema chain sells the same film in many theatres and many times a day. Two facts decide
-what a customer can buy: which screening is running and which seats of that screening are
-still free. A seat number alone is not enough information, because seat C1 at a morning
-show and seat C1 at an evening show belong to different screenings and to different
-customers. The data model therefore treats one screening as the unit of sale, and a seat is
-identified by the screening together with the seat number.
+A cinema chain sells the same film in many theatres, many times a day. Two facts decide what
+a customer can buy: which screening is running, and which seats of it are still free. A seat
+number on its own says little. Seat C1 at a morning show and C1 at an evening show belong to
+different screenings and to different customers. So the data model treats one screening as
+the unit of sale, and a seat is named by its screening and its seat number.
 
 ## 1.2 Where the data comes from
 
-The application has three parts. A React website shows the pages, a Java program answers the
-requests and holds the business rules, and the MySQL database stores the rows. The website
-never talks to the database directly. The Java program reads and writes through JDBC, and
-the website receives the result as JSON. Figure 1 shows the three layers.
+The application has three parts. A React website draws the pages, a Java program answers the
+requests and holds the business rules, and MySQL stores the rows. The website never talks to
+the database. The Java program reads and writes through JDBC, and the website receives JSON.
+Figure 1 shows the three layers.
 
 ```
                     VISITOR (web browser)
@@ -74,117 +73,116 @@ Caption: The database is the last layer and it enforces the rules that must neve
 ## 1.3 Project scope
 
 This report covers the database layer only: the schema, the constraints, the queries, the
-stored programs and the demonstration of each use case. The website and the Java program are
-described in their own reports. The schema is the same one that the other two parts use, so
-a row created from the console program appears on the website and the reverse.
+stored programs and the demonstration of each use case. The website and the Java program
+have their own reports. All three parts share this schema, so a row created from the console
+program shows on the website, and the other way round.
 
 ## 1.4 Project objectives
 
-The first objective is a schema that stores every fact once. A city name is stored in the
-city table and nowhere else, so a rename changes one row. A film title is stored in the film
-table, so a booking refers to the film through the screening and not by copying the title.
+The first objective is a schema that stores every fact once. A city name lives in the city
+table and nowhere else, so a rename touches one row. A film title lives in the film table,
+so a booking reaches the film through its screening instead of copying the title.
 
 ### 1.4.1 Store one row per seat
 
-A booking is money, a customer and a status. A seat is the unit that can clash with another
-customer. The design therefore uses two tables. The booking table holds one row per
-purchase, and the seat table holds one row per seat, with the price of that seat and a unique
-key on the screening and seat pair. The pair is what makes a double sale impossible, and it
-is also the smallest unit that a cancellation has to remove.
+A booking is money, a customer and a status. The seat is the unit that can clash with
+another customer. The design therefore uses two tables. The booking table holds one row per
+purchase. The seat table holds one row per seat, with that seat price and a unique key on
+the screening and seat pair. That pair blocks a double sale, and it is also the smallest
+thing a cancellation has to remove.
 
 ### 1.4.2 Sell a seat once
 
-Two customers can open the same screening and click the same seat within the same second.
-The database must keep the first request and refuse the second one, and it must not leave a
-half-saved booking behind. The booking procedure does this in one transaction: it locks the
-screening row, inserts the booking and its seats, and commits. If a seat is already taken,
-the unique key raises an error, the handler rolls the whole transaction back, and the
-application receives a clear failure.
+Two customers can open the same screening and click the same seat in the same second. The
+database must keep the first request, refuse the second, and leave no half-saved booking.
+The booking procedure does all of that in one transaction. It locks the screening row,
+inserts the booking and its seats, and commits. If a seat is already taken, the unique key
+raises an error, the handler rolls the transaction back, and the application gets a clear
+failure.
 
 ### 1.4.3 Keep the counts and the reports correct
 
-The seat counter of a screening is a number that many pages read and few operations change.
-If the application maintained it, one missed update would make the website disagree with
-its own data. The design keeps the counter in the screening table and changes it only from
-triggers that fire on the seat table. In the same way, the audience rating is computed from
-stored reviews through a view, so a poster never shows a hand-typed score.
+Many pages read the seat counter of a screening, and few operations change it. If the
+application kept it, one missed update would set the website against its own data. So the
+counter lives in the screening table, and only triggers on the seat table change it. The
+audience rating works the same way: a view computes it from the stored reviews, so no poster
+carries a hand-typed score.
 
 ## 1.5 Significance of the project
 
 ### 1.5.1 Rules inside the database
 
-A rule written in the application protects only the paths that use that application. A rule
-written in the schema protects every path, including a direct SQL session. In this project
-the price of a seat, the availability counter, the verdict of a review and the ban on a
-double sale all live inside MySQL. A demonstration that opens the MySQL client and repeats
-the same request gets the same protection.
+A rule in the application protects only the paths that use that application. A rule in the
+schema protects every path, a direct SQL session included. Here the seat price, the
+availability counter, the review verdict and the ban on a double sale all live inside MySQL.
+A demonstration that opens the MySQL client and repeats the same request gets the same
+protection.
 
 ### 1.5.2 Engineering significance
 
-The database makes the correctness of the application measurable. A wrong total is a wrong
-row. A lost seat is a missing row or a wrong counter. A slow page is a query without an
-index. We therefore treated three kinds of evidence as results: the output of each use case,
-the error raised by a repeated booking, and the plan that MySQL chooses for the show
-listing. Section 4 presents all three.
+The database turns correctness into something measurable. A wrong total is a wrong row. A
+lost seat is a missing row or a wrong counter. A slow page is a query with no index. So we
+treated three kinds of evidence as results: the output of each use case, the error from a
+repeated booking, and the plan MySQL picks for the show listing. Section 4 shows all three.
 
 # 2. Problem Definition and Requirements
 
 ## 2.1 Problem statement
 
-Build a relational database for a cinema chain that records which film plays in which
-theatre, on which date and at what time, at what price, and which seats each customer has
-booked. The database must guarantee that a seat of a screening is never sold twice, must keep
-the seat count correct by itself, and must answer reporting questions such as revenue per
-theatre and average audience rating per film.
+Build a relational database for a cinema chain. It records which film plays in which
+theatre, on which date, at what time and at what price, and which seats each customer
+booked. It must never sell a seat of a screening twice, must keep the seat count right by
+itself, and must answer reporting questions such as revenue per theatre and average rating
+per film.
 
 ## 2.2 Functional requirements
 
-The schema must support a city and theatre list, a film catalogue with genres and cast, and
-a screening list for a film, a city and a date. A customer must be able to create a booking
-of one or more seats, see the seats of a booking, list the bookings of one email address and
-cancel a booking. A cancelled booking must release its seats to other customers. A customer
-must be able to write one review per film with a rating, a headline and tags, and other
-customers must be able to mark a review as helpful. Management needs revenue per theatre,
-tickets sold per screening and the average rating per film.
+The schema must list cities and theatres, a film catalogue with genres and cast, and the
+screenings of a film in a city on a date. A customer must be able to book one or more seats,
+see the seats of a booking, list the bookings of one email address and cancel a booking. A
+cancelled booking must give its seats back to other customers. A customer must be able to
+write one review per film with a rating, a headline and tags, and other customers must be
+able to mark a review helpful. Management needs revenue per theatre, tickets sold per
+screening and the average rating per film.
 
 ## 2.3 Quality requirements
 
 Every change that spans two tables must be atomic, so a booking never exists without its
-seats. Two customers who request the same seat at the same time must not both succeed. The
-seat counter must match the seat rows at all times, and a review rating must stay inside the
-allowed range. A report query must return in a reasonable time on the full table, which
-requires indexes on the columns used for filtering and joining. The database must also allow
-a limited account for the application, so the application cannot drop a table.
+seats. Two customers who ask for the same seat at the same time must not both win. The seat
+counter must match the seat rows at all times, and a review rating must stay inside its
+range. A report query must return in good time on the full table, which needs indexes on the
+filtered and joined columns. The database must also allow a limited account for the
+application, so the application cannot drop a table.
 
 ## 2.4 Software and hardware requirements
 
-The database runs on MySQL 8.0.46 with the InnoDB storage engine and the `utf8mb4` character
-set. The schema, the triggers, the sample data and the routines are supplied as five SQL
-files, so the database can be rebuilt on any machine with a MySQL client. The demonstration
-used the command line client and MySQL Workbench on a Windows laptop. No other software is
-needed to reproduce section 4, because the files contain the data as well as the structure.
-The project states no minimum processor speed or memory size; a laptop with 4 GB of memory
-loads the sample data in under ten seconds.
+The database runs on MySQL 8.0.46, with InnoDB and the `utf8mb4` character set. Five SQL
+files carry the schema, the triggers, the sample data and the routines, so any machine with
+a MySQL client can rebuild the database. The demonstration used the command line client and
+MySQL Workbench on a Windows laptop. Nothing else is needed to reproduce section 4, because
+the files hold the data as well as the structure. The project states no minimum processor
+speed or memory size. A laptop with 4 GB of memory loads the sample data in under ten
+seconds.
 
 ## 2.5 Data sets and test conditions
 
-The sample data describes six cities, ten theatres, twelve films with their genres and cast,
-and 309 screenings for three dates. It also loads five customers, three bookings with six
-seats and a set of reviews with tags. The screenings are generated for the day of the load
-and the two following days, so the "now showing" queries always return rows. The evaluation
-ran the five files in order and then executed the seventeen use cases in one session. The
-screenshots in section 4 are the output of that run; they were taken from a freshly loaded
-database, so the counters and the audit log start from a known state.
+The sample data has six cities, ten theatres, twelve films with their genres and cast, and
+309 screenings over three dates. It also loads five customers, three bookings with six
+seats, and reviews with tags. The screenings cover the day of the load and the two days
+after, so the "now showing" queries always return rows. For the evaluation we ran the five
+files in order, then the seventeen use cases in one session. The screenshots in section 4
+come from that run, taken on a freshly loaded database, so the counters and the audit log
+start from a known state.
 
 # 3. Proposed Design and Methodology
 
 ## 3.1 Entities and relationships
 
-The model has eight main entities and two bridge tables. A city has many theatres, a theatre
-has many screenings, and a film has many screenings. A customer makes many bookings, a
-booking contains many seats, and a film receives many reviews. Genres and cast are
-multi-valued, so they are stored as separate rows rather than as a list inside one column.
-Figure 2 shows the relationships.
+The model has eight main entities and two bridge tables. A city has many theatres. A theatre
+has many screenings, and a film also has many screenings. A customer makes many bookings, a
+booking holds many seats, and a film receives many reviews. Genres and cast can take several
+values, so they sit in separate rows instead of a list in one column. Figure 2 shows the
+relationships.
 
 ```
 CITY (1) ------ has ------> (M) THEATRE
@@ -206,8 +204,8 @@ what changed, so it can be read without joining anything.
 
 ## 3.2 Relational schema
 
-Table 1 lists the twelve tables with their purpose and their main columns. The full
-definition, with types and defaults, is in `database/01_schema.sql`.
+Table 1 lists the twelve tables with their purpose and main columns.
+`database/01_schema.sql` holds the full definition, with types and defaults.
 
 | Table | Main columns | Purpose |
 |---|---|---|
@@ -228,9 +226,9 @@ Caption: The twelve tables of the schema and the data each one keeps.
 
 ## 3.3 Keys and constraints
 
-Every table has a primary key. The seat table uses a composite key of the booking and the
-seat number, because the same seat number can appear in many bookings of different
-screenings. Table 2 lists the constraints that carry the business rules.
+Every table has a primary key. The seat table uses the booking and the seat number together,
+because the same seat number appears in many bookings of different screenings. Table 2 lists
+the constraints that carry the business rules.
 
 | Constraint | Type | Rule it enforces |
 |---|---|---|
@@ -252,7 +250,7 @@ key with cascade delete is the reason why a booking can never be left without it
 
 ## 3.4 Normalization
 
-The first version of the data was one wide sheet written from the screens, with genres and
+The first version of the data was one wide sheet taken from the screens, with genres and
 seats inside single columns. Table 3 records what changed and why.
 
 | Form | Problem found | Change made |
@@ -273,17 +271,16 @@ triggers, which is cheaper than counting the seat rows on every page load.
 
 ## 3.5 Views
 
-Three views answer the questions that the website asks most often. `v_show_details` joins
-the screening with the film, the theatre and the city, so the show listing is one short
-query. `v_movie_rating` groups the reviews of a film and returns the count, the average and
-the percentage of ratings of eight or more. `v_booking_summary` returns one row per booking
-with the customer, the film, the seats and the amount, which is what the booking history
-needs. A view stores no rows of its own; it always shows the current state of the tables
-behind it.
+Three views answer the questions the website asks most often. `v_show_details` joins the
+screening with the film, the theatre and the city, so the show listing is one short query.
+`v_movie_rating` groups the reviews of a film and returns the count, the average and the
+share of ratings of eight or more. `v_booking_summary` returns one row per booking with the
+customer, the film, the seats and the amount, which is what the history needs. A view keeps
+no rows of its own. It always shows the current state of the tables behind it.
 
 ## 3.6 Stored functions
 
-Four functions return a single value and can be used inside a query. Table 4 lists them.
+Four functions return one value each and can be used inside a query. Table 4 lists them.
 
 | Function | Input | Returns |
 |---|---|---|
@@ -300,8 +297,8 @@ the category, so a seat in row A costs 1.55 times the base price in every screen
 
 ## 3.7 Stored procedures
 
-Four procedures carry the operations that change more than one row. Table 5 lists them with
-the language features each one demonstrates.
+Four procedures carry the operations that change more than one row. Table 5 lists them, with
+the language features each one shows.
 
 | Procedure | What it does | Language features |
 |---|---|---|
@@ -320,11 +317,11 @@ caller.
 
 ## 3.8 Triggers
 
-Three triggers keep the derived data correct. Two of them fire on the seat table. An insert
-reduces the available count of the screening by one and writes a row to the audit log; a
-delete increases the count by one and writes its own row. The third trigger fires before a
-review is inserted, rejects a rating outside the allowed range with `SIGNAL`, trims the
-headline and derives the verdict from the rating.
+Three triggers keep the derived data correct. Two fire on the seat table. An insert cuts the
+available count of the screening by one and writes a row to the audit log. A delete puts the
+count back and writes its own row. The third trigger fires before a review is inserted. It
+rejects a rating outside the range with `SIGNAL`, trims the headline and derives the verdict
+from the rating.
 
 Because the counter changes only inside these triggers, an application bug cannot make the
 counter drift. The audit rows also give the demonstration a second kind of proof: after a
@@ -332,12 +329,11 @@ booking, the log names the booking and the seat that caused the change.
 
 ## 3.9 Transactions and concurrency
 
-A booking is one transaction. The procedure starts it implicitly, locks the screening row,
-writes the booking and the seats, and commits at the end. If any statement fails, the
-handler rolls back, so the booking row and the seat rows disappear together. The thirteenth
-use case in section 4 shows the same behaviour without a procedure: a manual transaction
-inserts a booking, counts it inside the transaction, and the rollback returns the count to
-zero.
+A booking is one transaction. The procedure starts it, locks the screening row, writes the
+booking and the seats, and commits at the end. If a statement fails, the handler rolls back,
+so the booking row and the seat rows go together. The thirteenth use case in section 4 shows
+the same thing without a procedure. A manual transaction inserts a booking and counts it
+inside the transaction, and the rollback returns the count to zero.
 
 Isolation comes from the row lock and from the default level of InnoDB. The second request
 for the same seat waits for the first transaction to finish, then reads the updated count.
@@ -346,37 +342,37 @@ the InnoDB redo log, which writes a committed transaction to disk before the com
 
 ## 3.10 Indexing
 
-Six indexes cover the queries that the pages run most often. `idx_show_movie_date` serves
-the show listing for a film and a date, `idx_show_theatre` serves the theatre report,
-`idx_booking_user` serves the booking history, `idx_booking_show` serves occupancy,
-`idx_review_movie` serves the rating view and `idx_movie_status` serves the two catalogue
-lists. The unique keys also act as indexes, so the double sale check is cheap.
+Six indexes cover the queries the pages run most often. `idx_show_movie_date` serves the
+show listing for a film and a date, `idx_show_theatre` the theatre report,
+`idx_booking_user` the booking history, `idx_booking_show` occupancy, `idx_review_movie` the
+rating view and `idx_movie_status` the two catalogue lists. The unique keys act as indexes
+too, so the double sale check is cheap.
 
 ## 3.11 Security
 
-The application connects with its own account rather than with the administrator account.
-The account receives `SELECT`, `INSERT`, `UPDATE`, `DELETE` and `EXECUTE` on the database,
-and the right to drop a table is revoked. Use case fifteen shows the creation, the grant, the
-check and the removal of such an account. The Java program uses prepared statements for
-every query, so a film title or an email address cannot change the shape of a statement.
+The application connects with its own account, not the administrator account. It receives
+`SELECT`, `INSERT`, `UPDATE`, `DELETE` and `EXECUTE` on the database, and the right to drop
+a table is taken away. Use case fifteen shows the creation, the grant, the check and the
+removal of that account. The Java program uses prepared statements for every query, so a
+film title or an email address cannot change the shape of a statement.
 
 ## 3.12 Evaluation method
 
-We loaded the database from the five SQL files in order, opened one client session and ran
-`database/05_use_cases.sql`. Each use case has a comment with its number and its question,
-so the output of each one can be matched to the section below. We captured the screen after
-each use case. For the booking cases we read the seat counter and the audit log before and
-after the call, and for the last case we read the query plan with `EXPLAIN`. The run used
-MySQL 8.0.46 on the day of the demonstration, so the screenings were dated that day.
+We loaded the database from the five SQL files in order, then opened one client session and
+ran `database/05_use_cases.sql`. Every use case carries a comment with its number and its
+question, so each output can be matched to the section below. The screen was captured after
+each case. For the booking cases we read the seat counter and the audit log before and after
+the call, and for the last case the plan with `EXPLAIN`. The run used MySQL 8.0.46 on the
+day of the demonstration, so the screenings were dated that day.
 
 # 4. Results
 
 ## 4.1 Films that are showing
 
 The first use case lists the films whose status is `now-showing`. The query filters on the
-status column, orders the rows by popularity and returns the title, the language, the
-duration and the rating. Twelve films are in the catalogue, and the list returns the films
-that can be booked today.
+status column, orders by popularity and returns the title, the language, the duration and
+the rating. The catalogue holds twelve films, and the list shows the ones that can be booked
+today.
 
 ![UC1 output](screenshots/UC01.png)
 
@@ -384,10 +380,10 @@ Caption: Films that are showing, ordered by popularity.
 
 ## 4.2 Screenings of one film in one city
 
-The second use case answers the question that the show page asks. It joins four tables:
-the screening with the film, the theatre and the city, and filters on the film title, the
-city name and the date. The output shows one row per screening with the theatre, the time,
-the format, the price and the seats left.
+The second use case answers the question the show page asks. It joins four tables, the
+screening with the film, the theatre and the city, and filters on the film title, the city
+and the date. Each output row is one screening, with the theatre, the time, the format, the
+price and the seats left.
 
 ![UC2 output](screenshots/UC02.png)
 
@@ -396,9 +392,9 @@ Caption: Screenings of one film in one city on one date, from a four-table join.
 ## 4.3 Seats of a screening with price and status
 
 The third use case builds the seat map in SQL. A derived table produces the seat numbers of
-one screening, a left join marks the seats that appear in a booking, and a stored function
-returns the price of each seat. The output has one row per seat with the category, the price
-and a flag that says whether the seat is booked.
+one screening. A left join marks the seats that sit in a booking, and a stored function
+returns the price of each seat. The output has one row per seat, with the category, the
+price and a flag for booked or free.
 
 ![UC3 output](screenshots/UC03.png)
 
@@ -407,9 +403,9 @@ Caption: Seat map of one screening with category, price and booking status.
 ## 4.4 Booking a ticket
 
 The fourth use case calls `sp_book_ticket` with a customer, a screening, two seats and a
-payment method. The procedure returns the new booking identifier and the total amount. The
-output shows both values and, in the following statements, the booking row and the two seat
-rows that the call created.
+payment method. The procedure returns the new booking identifier and the total. The output
+shows both values, and the statements after it show the booking row and the two seat rows
+the call created.
 
 ![UC4 output](screenshots/UC04.png)
 
@@ -418,9 +414,9 @@ Caption: A booking created by the stored procedure, with the returned identifier
 ## 4.5 Cancelling a booking
 
 The fifth use case calls `sp_cancel_booking`. The procedure removes the seat rows, so the
-delete trigger returns the seats to the pool, and it changes the status of the booking to
-`CANCELLED` instead of deleting it. The output shows the message, the new status and the
-counter after the call.
+delete trigger returns them to the pool. It sets the booking status to `CANCELLED` instead
+of deleting the row. The output shows the message, the new status and the counter after the
+call.
 
 ![UC5 output](screenshots/UC05.png)
 
@@ -428,9 +424,9 @@ Caption: Cancellation of a booking and the seats released by the delete trigger.
 
 ## 4.6 Average rating and recommendation percentage
 
-The sixth use case groups the reviews by film. It uses `COUNT`, `AVG` and a `CASE` expression
-to count the ratings of eight or more, then divides the two counts to get a percentage, and
-keeps the films with enough reviews through `HAVING`. The output is the table that the
+The sixth use case groups the reviews by film. It uses `COUNT`, `AVG` and a `CASE`
+expression to count the ratings of eight or more, then divides the two counts for a
+percentage. `HAVING` keeps the films with enough reviews. The output is the table the
 verdict card on the film page reads.
 
 ![UC6 output](screenshots/UC06.png)
@@ -440,9 +436,8 @@ Caption: Audience rating and recommendation percentage per film.
 ## 4.7 Revenue per theatre
 
 The seventh use case joins bookings with screenings, theatres and cities, sums the amount of
-the confirmed bookings and counts the tickets. It groups by theatre and keeps only the
-theatres with a sale above zero through `HAVING`. This is the query behind the revenue
-report of the manager.
+the confirmed bookings and counts the tickets. It groups by theatre, and `HAVING` keeps the
+theatres with a sale above zero. This is the query behind the revenue report of the manager.
 
 ![UC7 output](screenshots/UC07.png)
 
@@ -451,8 +446,8 @@ Caption: Revenue and tickets sold per theatre.
 ## 4.8 Films above the average rating
 
 The eighth use case compares each film with the average of all films. The inner query
-returns one number, the average rating, and the outer query keeps the films above it. The
-output shows that a sub-query can be used as a value inside a comparison.
+returns one number, the average rating. The outer query keeps the films above it. The output
+shows that a sub-query can stand as a value inside a comparison.
 
 ![UC8 output](screenshots/UC08.png)
 
@@ -460,10 +455,10 @@ Caption: Films rated above the average of the whole catalogue.
 
 ## 4.9 Customers who booked or reviewed
 
-The ninth use case joins two sets of customers, the ones with a booking and the ones with a
-review, with `UNION`. `UNION` removes the duplicates, so a customer who did both appears
-once. The output also shows the second list built with `IN` and a sub-query, which returns
-the same rows in a different way.
+The ninth use case joins two sets of customers with `UNION`: the ones with a booking and the
+ones with a review. `UNION` drops the duplicates, so a customer who did both appears once.
+The output also shows the same list built with `IN` and a sub-query, which returns the rows
+a second way.
 
 ![UC9 output](screenshots/UC09.png)
 
@@ -471,10 +466,10 @@ Caption: Customers who booked or reviewed, built with UNION.
 
 ## 4.10 Screenings without a booking
 
-The tenth use case finds the screenings that no customer has booked yet. It uses
-`NOT EXISTS` with a correlated sub-query, which stops at the first matching row and is
-cheaper than counting the bookings of every screening. The output lists the screenings that
-the manager can still promote.
+The tenth use case finds the screenings that nobody has booked yet. It uses `NOT EXISTS`
+with a correlated sub-query. That stops at the first matching row, which is cheaper than
+counting the bookings of every screening. The output lists the screenings the manager can
+still promote.
 
 ![UC10 output](screenshots/UC10.png)
 
@@ -504,10 +499,10 @@ Caption: One booking with all of its seats in a single row.
 ## 4.13 A manual transaction
 
 The thirteenth use case repeats the booking steps without a procedure. It starts a
-transaction, inserts a booking, counts the rows inside the transaction and then tries to
-insert a seat that is already sold. The duplicate insert fails with error 1062 and the
-`ROLLBACK` removes the booking, so the final count is zero. The output shows the error and
-the empty result.
+transaction, inserts a booking and counts the rows inside the transaction. Then it inserts a
+seat that is already sold. The duplicate insert fails with error 1062, the `ROLLBACK`
+removes the booking, and the final count is zero. The output shows the error and the empty
+result.
 
 ![UC13 output](screenshots/UC13.png)
 
@@ -516,9 +511,8 @@ Caption: A manual transaction, the duplicate key error and the rollback.
 ## 4.14 Cursor reports
 
 The fourteenth use case calls two procedures that use cursors. The first walks the theatres
-of a city and prints a line for each one, and the second walks the screenings of a film and
-prints the seats sold for each. The handler for `NOT FOUND` ends each loop when the cursor
-runs out of rows.
+of a city and prints a line for each. The second walks the screenings of a film and prints
+the seats sold. A `NOT FOUND` handler ends each loop when the cursor runs out of rows.
 
 ![UC14 output](screenshots/UC14.png)
 
@@ -526,9 +520,9 @@ Caption: Cursor reports for a theatre and for a film.
 
 ## 4.15 A limited database user
 
-The fifteenth use case creates an account for the application, grants it the rights it
-needs, reads the grant list, removes one right and drops the account. The output proves that
-the database administrator can give access table by table and can take it back without
+The fifteenth use case creates an account for the application and grants the rights it
+needs. It then reads the grant list, removes one right and drops the account. The output
+proves that an administrator can give access table by table, and take it back without
 touching the data.
 
 ![UC15 output](screenshots/UC15.png)
@@ -538,8 +532,8 @@ Caption: Creating a limited user, checking the grants and revoking a right.
 ## 4.16 Trigger evidence
 
 The sixteenth use case shows the triggers at work. It reads the seat counter, books a seat,
-reads the counter again and then reads the last rows of the audit log. The counter is one
-less and the log names the booking and the seat. Nobody typed either value.
+reads the counter again, then reads the last rows of the audit log. The counter is one
+lower, and the log names the booking and the seat. Nobody typed either value.
 
 ![UC16 output](screenshots/UC16.png)
 
@@ -548,8 +542,8 @@ Caption: Seat counter and audit log after a booking, both changed by a trigger.
 ## 4.17 Query plan for the show listing
 
 The seventeenth use case runs `EXPLAIN` on the show listing query. The plan names
-`idx_show_movie_date` as the key and shows a small row estimate, so MySQL finds the
-screenings of one film on one date through the index instead of reading the whole table.
+`idx_show_movie_date` as the key and shows a small row estimate. MySQL therefore finds the
+screenings of one film on one date through the index, and does not read the whole table.
 
 ![UC17 output](screenshots/UC17.png)
 
@@ -557,9 +551,9 @@ Caption: The show listing query uses the index on film and date.
 
 ## 4.18 Summary of results
 
-Table 6 groups the seventeen use cases by the SQL feature each one demonstrates. Every case
-returned rows or a message as designed, and the two failure cases produced the expected
-error and the expected rollback.
+Table 6 groups the seventeen use cases by the SQL feature each one shows. Every case
+returned rows or a message as designed. The two failure cases produced the expected error
+and the expected rollback.
 
 | Area | Use cases | Result |
 |---|---|---|
@@ -573,21 +567,20 @@ Caption: The seventeen use cases grouped by the feature they demonstrate.
 
 ## 4.19 Limitations
 
-The sample data is small, with twelve films and three bookings, so the timing of the queries
-is not representative of a cinema chain. The concurrency rule was demonstrated by repeating
-a request in one session, not by two sessions that overlap. The backup step was shown as a
-command, and no restore was performed. The seat layout is shared by all theatres, because
-the project stores one layout of 136 seats rather than a layout per screen.
+The sample data is small, with twelve films and three bookings, so the query times say
+little about a real cinema chain. The concurrency rule was shown by repeating a request in
+one session, not by two sessions that overlap. The backup step was shown as a command, and
+nothing was restored. All theatres share one seat layout, because the project stores a
+single layout of 136 seats and not a layout per screen.
 
 ## 4.20 Conclusion
 
-The database stores every fact that the application shows, and it carries the rules that
-must never break. The schema removes the repeated values of the first sheet, the constraints
-and the triggers keep the counters and the ratings correct, and the stored procedure makes a
+The database stores every fact the application shows, and it carries the rules that must
+never break. The schema removes the repeated values of the first sheet. The constraints and
+the triggers keep the counters and the ratings correct, and the stored procedure makes a
 booking atomic. The seventeen use cases show the queries, the routines, the transactions,
-the access control and the query plan in their real output. The same schema serves the
-website and the Java program, so the three parts of the project can be demonstrated
-together.
+the access control and the query plan in real output. The same schema serves the website and
+the Java program, so the three parts can be demonstrated together.
 
 # References
 

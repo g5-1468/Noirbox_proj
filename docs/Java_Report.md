@@ -7,16 +7,16 @@ members: Bhavesh (2510990436); Keshav Gupta (2510990405); Devansh (2510991468); 
 
 # Abstract
 
-Noirbox has a website, a Java program and a MySQL database, and the Java program is the
-layer in the middle. It takes a request from the browser or from the console menu, applies
-the rules and writes the result to MySQL through JDBC.
+Noirbox has a website, a Java program and a MySQL database. The Java program is the layer in
+the middle. It takes a request from the browser or from the console menu, applies the rules
+and writes the result to MySQL through JDBC.
 
-Its hard problem is the same seat twice. Two customers can ask for seat C1 within the same
-second, and the program must either save both bookings completely or save neither. A booking
-therefore runs in one transaction: the program locks the screening row, asks a database
-function for the price of each seat, writes the booking and its seats, and commits. If a seat
-turns out to be sold, the whole transaction rolls back. The console menu and the REST server
-call the same service classes, so the rule exists once.
+Its hard problem is the same seat twice. Two customers can ask for seat C1 in the same
+second, and the program must save both bookings completely or save neither. So a booking
+runs in one transaction. The program locks the screening row, asks a database function for
+the price of each seat, writes the booking and its seats, and commits. If a seat turns out
+to be sold, the whole transaction rolls back. The console menu and the REST server call the
+same service classes, so the rule exists once.
 
 The program has eight packages and fifteen endpoints, with twenty-six automated checks over
 seat validation, the JSON writer and the custom exceptions. In the evaluation the console
@@ -29,18 +29,18 @@ its first value. We did not test heavy traffic or a real payment gateway.
 
 ## 1.1 Background
 
-A cinema booking needs a program that a browser cannot provide on its own. The browser can
-draw a seat map, but it cannot lock a row in a database, cannot guarantee that two customers
-do not receive the same seat, and cannot keep the data after the tab closes. The project
-therefore has a server side, and the Java program is that server side.
+A cinema booking needs something a browser cannot do alone. The browser can draw a seat map.
+It cannot lock a row in a database, it cannot stop two customers from getting the same seat,
+and it loses the data when the tab closes. So the project has a server side, and the Java
+program is that side.
 
 ## 1.2 Two ways into one program
 
-The program starts in two ways. `noirbox.Main` runs a console menu with ten options, which
-is the form used in the laboratory. `noirbox.api.ApiMain` starts a small HTTP server on port
-8080, and the React website calls that server. Both entry points call the same service
-classes, so a booking made in the console and a booking made on the website follow the same
-code. Figure 1 shows the three layers of the project.
+The program starts in two ways. `noirbox.Main` runs a console menu with ten options, the
+form used in the laboratory. `noirbox.api.ApiMain` starts a small HTTP server on port 8080,
+and the React website calls it. Both entry points call the same service classes, so a
+booking from the console and a booking from the website run the same code. Figure 1 shows
+the three layers of the project.
 
 ```
                     VISITOR (web browser)
@@ -74,10 +74,10 @@ Caption: The Java program is the middle layer, and both the website and the cons
 ## 1.3 Project scope
 
 This report covers the Java program: the packages, the data access, the business rules, the
-threads, the HTTP server and the tests. The database schema is described in the database
-report and the pages are described in the website report. The program reads the database
-address, the user and the password from `java-app/config/db.properties`, so the same build
-runs on another machine by changing one file.
+threads, the HTTP server and the tests. The database schema has its own report, and so do
+the pages. The program reads the database address, the user and the password from
+`java-app/config/db.properties`, so the same build runs on another machine after one file
+changes.
 
 ## 1.4 Project objectives
 
@@ -87,60 +87,59 @@ that the website can call without knowing anything about SQL.
 
 ### 1.4.1 One set of rules
 
-The seat price, the convenience fee, the seat validation and the cancellation rules live in
-the service layer. The console menu does not compute a total, and the HTTP server does not
-write SQL. A page asks for a booking, and the service decides whether the booking is
-allowed. When a rule changes, one method changes.
+The seat price, the convenience fee, the seat validation and the cancellation rules all live
+in the service layer. The console menu does not compute a total, and the HTTP server does
+not write SQL. A page asks for a booking, and the service decides whether it is allowed.
+When a rule changes, one method changes.
 
 ### 1.4.2 A booking that cannot half-happen
 
 A booking touches two tables. The program opens one connection, turns off the automatic
-commit, locks the screening row and writes the booking and the seats. If the second insert
-fails, the rollback removes the first one, so a customer can never be charged for a seat
-that was not saved. The same protection exists in the database, because the seat table has a
-unique key on the screening and the seat number.
+commit, locks the screening row, and writes the booking and the seats. If the second insert
+fails, the rollback removes the first one, so nobody is charged for a seat that was not
+saved. The database protects the booking too, through the unique key on the screening and
+the seat number.
 
 ### 1.4.3 A server the website can use
 
 The website needs the catalogue, the screenings, the booked seats, the bookings of one
-customer, the reviews and the reports. The program exposes each of these as a JSON endpoint
-with a status code that says what happened: 200 for a result, 201 for a new booking, 409 for
-a seat that is already sold, 400 for a bad request and 500 for a database failure.
+customer, the reviews and the reports. Each one is a JSON endpoint with a status code that
+says what happened: 200 for a result, 201 for a new booking, 409 for a seat that is already
+sold, 400 for a bad request and 500 for a database failure.
 
 ## 1.5 Significance of the project
 
 ### 1.5.1 Layered design
 
-The program is divided into packages that only call the package below them. The menu and the
-HTTP server sit at the top, the services below them, the data access classes below the
-services, and the connection helper at the bottom. A reader can follow one request from the
-menu to the SQL without reading the whole program, and a change in the database address
-touches one class.
+The packages only call the package below them. The menu and the HTTP server sit at the top.
+The services come next, then the data access classes, and the connection helper at the
+bottom. A reader can follow one request from the menu to the SQL without reading the whole
+program, and a change in the database address touches one class.
 
 ### 1.5.2 Engineering significance
 
-The program makes correctness measurable. A booking is a row, a refusal is a status code,
-and a race is a test that ends with one success and two failures. The project therefore uses
-three kinds of evidence: the console output of each menu option, the automated checks, and
-the HTTP responses of the API. Section 4 presents all three.
+The program makes correctness measurable. A booking is a row. A refusal is a status code. A
+race is a test that ends with one success and two failures. So the project uses three kinds
+of evidence: the console output of each menu option, the automated checks, and the HTTP
+responses of the API. Section 4 shows all three.
 
 # 2. Problem Definition and Requirements
 
 ## 2.1 Problem statement
 
-Build a Java application that stores cinema bookings in a MySQL database, presents the same
-operations through a console menu and through an HTTP API, never sells the same seat twice,
-and reports failures in a way that a user can understand.
+Build a Java application that stores cinema bookings in MySQL and offers the same operations
+through a console menu and through an HTTP API. It must never sell the same seat twice, and
+it must report failures in a way a user can understand.
 
 ## 2.2 Functional requirements
 
-The program must log a customer in by email and create the customer on first use. It must
-list the film catalogue, the screenings of a film on a date and the seats of a screening
-with the price of each seat. It must create a booking of one or more seats, list the bookings
-of one customer and cancel a booking. It must save a review and a helpful vote. It must
-produce a revenue report, a report of the tickets sold per screening and a list of the
-highest rated films, and it must export a report to a CSV file. It must also run a
-concurrency test and two cursor reports that the database provides.
+The program logs a customer in by email and creates the customer on first use. It lists the
+film catalogue, the screenings of a film on a date, and the seats of a screening with the
+price of each seat. It creates a booking of one or more seats, lists the bookings of one
+customer and cancels a booking. It saves a review and a helpful vote. It produces a revenue
+report, a report of tickets sold per screening and a list of the highest rated films, and it
+exports a report to a CSV file. It also runs a concurrency test and the two cursor reports
+of the database.
 
 ## 2.3 Quality requirements
 
@@ -153,11 +152,11 @@ must compile with no warnings from the standard compiler and must run on Java 17
 ## 2.4 Software and hardware requirements
 
 The program needs the Java Development Kit 17, the MySQL Connector/J driver and a running
-MySQL 8 server. The driver is supplied in `java-app/lib/`, so no download is needed. The
-project provides `run.bat` and `serve.bat` for Windows and their shell versions, and each
-script compiles the sources into `out/` and starts one entry point. The evaluation used
-Windows 11 with 8 GB of memory and MySQL 8.0.46 on the same machine. The program uses about
-40 MB of memory at run time, and the project states no other minimum.
+MySQL 8 server. The driver sits in `java-app/lib/`, so nothing has to be downloaded.
+`run.bat` and `serve.bat` serve Windows, with shell versions beside them, and each script
+compiles the sources into `out/` and starts one entry point. The evaluation used Windows 11
+with 8 GB of memory and MySQL 8.0.46 on the same machine. At run time the program uses about
+40 MB of memory. The project states no other minimum.
 
 ## 2.5 Data sets and test conditions
 
@@ -203,7 +202,7 @@ transaction that another class started.
 ## 3.2 Packages and classes
 
 Table 1 lists the eight packages with the work of each one. The program has twenty-five
-classes in total and no third-party library except the MySQL driver.
+classes in total, and the MySQL driver is the only third-party library.
 
 | Package | Classes | Work |
 |---|---|---|
@@ -222,8 +221,8 @@ Caption: The packages of the Java program and the work of each one.
 ## 3.3 Flow of a booking
 
 Figure 3 shows the calls of one booking from the console to the database. The service opens
-the transaction, locks the row, reads the prices and inserts the rows; the data access class
-provides the statements but never decides when to commit.
+the transaction, locks the row, reads the prices and inserts the rows. The data access class
+supplies the statements, but it never decides when to commit.
 
 ```
 Main.bookTicket()
@@ -272,14 +271,14 @@ second insert and the rollback removes its booking row.
 `SeatBookingSimulator` starts a fixed pool of three threads. Each thread asks a shared
 object to reserve seat A1, and the reserve method is `synchronized`, so the threads run it
 one at a time. The first thread receives the seat, the other two receive a message that the
-seat is taken, and the program prints the result of each thread and the final list of booked
-seats. The same behaviour is protected a second time in SQL, so a program that bypasses the
-synchronised method still cannot sell the seat twice.
+seat is taken. The program prints the result of each thread and the final list of booked
+seats. SQL protects the same seat a second time, so a program that skips the synchronised
+method still cannot sell it twice.
 
 ## 3.7 Collections, lambdas, streams and generics
 
 Table 2 maps the topics of the syllabus to the place where the program uses them. The table
-is also the answer to the question "where did you use this concept".
+also answers the question "where did you use this concept".
 
 | Concept | Where it is used |
 |---|---|
@@ -301,7 +300,7 @@ Caption: The Java topics and the place where the program uses each one.
 
 `ApiServer` uses the `HttpServer` class of the JDK. It reads the path, splits it into parts,
 reads the query string or the form body, calls a service and writes JSON with the `Json`
-class. Fifteen endpoints serve the website, listed in Table 3.
+class. Fifteen endpoints serve the website; Table 3 lists them.
 
 | Method and path | Work |
 |---|---|
@@ -328,33 +327,33 @@ Caption: The fifteen endpoints of the REST API.
 Each exception type maps to one status code and one message. A `SeatUnavailableException`
 becomes HTTP 409, a `BookingException` becomes HTTP 400, a `NumberFormatException` becomes
 HTTP 400 for a path such as `/shows/abc`, and a `DataAccessException` becomes HTTP 500. The
-console catches the same types and prints a short message with the same wording, so the two
-interfaces report a failure in the same way.
+console catches the same types and prints a short message in the same words, so both
+interfaces report a failure the same way.
 
 ## 3.10 Testing method
 
 The test suite in `java-app/test/` needs no external library. It calls the classes directly
-and prints `PASS` or `FAIL` for each check, and the program exits with code 1 when a check
-fails, so the result is visible in the terminal and usable by a script. The checks cover the
+and prints `PASS` or `FAIL` for each check. The program exits with code 1 when a check
+fails, so the result shows in the terminal and a script can use it. The checks cover the
 seat text rules, the price multiplier, the booking total, the JSON writer, the custom
 exceptions and the input validation.
 
 ## 3.11 Evaluation method
 
-We loaded the database, compiled the sources, and ran the console menu with a saved script
-of inputs so the output of each option could be recorded. We started the HTTP server and
+We loaded the database, compiled the sources, and ran the console menu from a saved input
+script, so the output of each option could be recorded. We started the HTTP server and
 called the endpoints with curl: health, the screening list, the seat map, a booking, a
-repeated booking for the same seat and the cancellation. We read the seat counter in MySQL
-before and after the API run to confirm that the cancellation released the seats. Finally we
-ran the test suite and recorded its result.
+repeated booking for the same seat and the cancellation. Before and after the API run we
+read the seat counter in MySQL, to confirm that the cancellation released the seats. Last we
+ran the test suite and wrote down its result.
 
 # 4. Results
 
 ## 4.1 Program start and menu
 
 The program printed the banner, connected to `noirbox_db` and asked for an email address.
-The login created no new customer, because the address was already in the sample data, and
-the menu appeared with the ten options. The greeting names the customer, which confirms that
+The login created no new customer, because the address was already in the sample data. The
+menu appeared with its ten options, and the greeting named the customer, which shows that
 the login query returned the right row.
 
 ```
@@ -383,10 +382,10 @@ Caption: The console menu after the login.
 
 ## 4.2 The film catalogue
 
-Option 1 offers four ways to read the catalogue. The first one printed twelve films, each
-with the certificate, the duration, the audience rating, the genres and the status. The
-rating and the genre list come from the database, not from the console code, which shows
-that the joins of the data access class return the whole object.
+Option 1 offers four ways to read the catalogue. The first printed twelve films, each with
+the certificate, the duration, the audience rating, the genres and the status. The rating
+and the genre list come from the database, not from the console code, so the joins of the
+data access class return the whole object.
 
 ```
 1. All movies   2. Now showing   3. Coming soon   4. Search by title
@@ -406,8 +405,8 @@ Caption: The catalogue printed by option 1, with the audience rating from the da
 
 Option 3 reads one screening and prints the seat map. Row A had two booked seats and the
 other rows were free, so the map showed 134 seats left out of 136. The program reads the
-booked seat numbers as a `Set<String>` and marks each row from that set, which is why the
-two crosses appear exactly at A1 and A2.
+booked seat numbers into a `Set<String>` and marks each row from that set, which is why the
+two crosses sit exactly at A1 and A2.
 
 ```
 Show 1   | Mortal Kombat II | PVR Luxe Palladium (Mumbai) | 2026-12-13 19:30 | 2D | Rs.220
@@ -427,9 +426,9 @@ Caption: The seat map of screening 1, with the booked seats marked from a set of
 
 ## 4.4 My bookings
 
-Option 5 lists the bookings of the logged-in address with the film, the date and the time,
+Option 5 lists the bookings of the logged-in address, with the film, the date and the time,
 the seats and the amount. The two rows below belong to the same customer, and each one lists
-its seats in a single line, so the ticket can be read without opening a second table.
+its seats on a single line, so the ticket can be read without opening a second table.
 
 ```
 Bookings of Aarav Sharma:
@@ -458,7 +457,7 @@ Caption: Three threads request one seat; exactly one succeeds.
 
 ## 4.6 Automated tests
 
-The suite ran twenty-six checks in four groups and every check passed. The groups cover the
+The suite ran twenty-six checks in four groups, and every check passed. The groups cover the
 seat text, the price rule, the JSON writer and the custom exceptions. The last line is the
 one the program prints for a demonstration.
 
@@ -479,7 +478,7 @@ Caption: The end of the test run; all twenty-six checks passed.
 ## 4.7 The API and the screening list
 
 The health endpoint answered with the name of the database, so the server and the driver are
-both ready. The screening endpoint returned one object per screening with the film, the
+both ready. The screening endpoint returned one object per screening, with the film, the
 theatre, the city, the date, the time, the format, the price and the seats left. The seat
 endpoint returned the two booked seats and the three prices, which is what the website draws
 on the map.
@@ -504,8 +503,8 @@ Caption: Three read endpoints of the API with their real answers.
 
 `POST /api/bookings` with two seats answered HTTP 201 and returned the new identifier, the
 film, the theatre, the seats, the subtotal, the fee and the total. The total is the subtotal
-plus twenty-eight rupees per seat, and the program calculated it from the price function of
-the database.
+plus twenty-eight rupees per seat. The program calculated it from the price function of the
+database.
 
 ```
 POST /api/bookings  (email, name, showId=1, seats=B5,B6, method=UPI)
@@ -520,8 +519,7 @@ Caption: A booking created through the API, with the identifier and the amount.
 ## 4.9 A repeated request for the same seat
 
 A second customer asked for seat B5 of the same screening. The service found the seat in the
-booked set and answered HTTP 409 with a message, and no booking row was created for that
-customer.
+booked set, answered HTTP 409 with a message, and created no booking row for that customer.
 
 ```
 POST /api/bookings  (email=zoya.m@example.com, showId=1, seats=B5, method=UPI)
@@ -533,9 +531,9 @@ Caption: The refusal of a seat that is already sold.
 
 ## 4.10 Cancellation
 
-`POST /api/bookings/8/cancel` answered HTTP 200 with the new status. The seat rows were
-removed by the service, the database trigger returned the seats to the pool, and the booking
-row stayed with the status `CANCELLED`, so the history of the customer is intact.
+`POST /api/bookings/8/cancel` answered HTTP 200 with the new status. The service removed the
+seat rows, the database trigger returned the seats to the pool, and the booking row stayed
+with the status `CANCELLED`, so the history of the customer is intact.
 
 ```
 POST /api/bookings/8/cancel
@@ -547,9 +545,9 @@ Caption: The cancellation of the booking created in section 4.8.
 
 ## 4.11 The database after the run
 
-A query in MySQL after the cancellation showed six seat rows and 134 free seats on
-screening 1, which is the value before the API test. The number of seat rows fell back to
-the sample value, so the rollback and the cancellation left no extra rows.
+A query in MySQL after the cancellation showed six seat rows and 134 free seats on screening
+1, which is the value from before the API test. The number of seat rows fell back to the
+sample value, so the rollback and the cancellation left no extra rows.
 
 ```
 mysql> SELECT booking_id, booking_status FROM booking ORDER BY booking_id;
@@ -586,10 +584,10 @@ Caption: The results of the evaluation, grouped by area.
 
 The program authenticates with an email address only, so the identity of a customer is not
 proven. Payment is recorded and not charged. The API has no session and no rate limit, so it
-is suitable for a demonstration and not for a public service. The concurrency test runs
-inside one program, and the two-customer race was shown with two requests in a row rather
-than with two overlapping sessions. The CSV export writes one file per report and does not
-schedule itself.
+suits a demonstration and not a public service. The concurrency test runs inside one
+program, and the two-customer race was shown with two requests in a row, not with two
+overlapping sessions. The CSV export writes one file per report and does not schedule
+itself.
 
 ## 4.14 Conclusion
 
@@ -598,8 +596,8 @@ layer, which both the console menu and the HTTP server use. A booking runs insid
 transaction with a row lock, and the database refuses a second sale of the same seat. The
 twenty-six checks pass, the console output of every option matches the design, and the API
 answers 201, 409 and 200 for a booking, a duplicate and a cancellation. The program and the
-database can therefore be demonstrated together in the viva, and the website can use the same
-code through the API.
+database can therefore be demonstrated together in the viva, and the website can use the
+same code through the API.
 
 # References
 
