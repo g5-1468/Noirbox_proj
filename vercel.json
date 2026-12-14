@@ -5,8 +5,8 @@
   "outputDirectory": "Project-1-main/dist",
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://noirbox-cinema-g6br4p.freebuff.site/api/:path*"
+      "source": "/backend/:path*",
+      "destination": "/api/proxy?path=:path*"
     },
     {
       "source": "/(.*)",

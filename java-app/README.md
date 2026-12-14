@@ -1,15 +1,18 @@
 ## Fresh clone setup
 
-On a fresh clone, two things are usually missing and must be set up before the app runs:
+On a fresh clone, create the local database settings before the app runs:
 
-1. **MySQL JDBC driver** — `lib/mysql-connector-j-8.4.0.jar` is not committed to the repo. Download the same 8.x version and put it in `lib/`:
+1. **MySQL JDBC driver** — `lib/mysql-connector-j-8.4.0.jar` is included. If you need
+   to replace it, download the same 8.x version and put it in `lib/`:
 
    - https://dev.mysql.com/downloads/connector/j/
    - choose **Platform Independent** → ZIP → copy the `.jar` into `java-app/lib/`
 
-   The app will not start without it. The placeholder file `lib/PUT_MYSQL_CONNECTOR_JAR_HERE.txt` stays in the repo so this is easy to spot.
+   The app will not start without it.
 
-2. **Database password** — `config/db.properties` is in the repo, but only as a template:
+2. **Database settings** — copy `config/db.example.properties` to
+   `config/db.properties`, then update the address, username and password for your local
+   MySQL installation:
 
    ```
    db.url=jdbc:mysql://localhost:3306/noirbox_db
@@ -17,7 +20,7 @@ On a fresh clone, two things are usually missing and must be set up before the a
    db.password=YOUR_PASSWORD_HERE
    ```
 
-   Set `db.password` to your MySQL password before running anything. On this machine that is currently `root`.
+   Keep `config/db.properties` local. It is ignored by Git because it holds credentials.
 
 Then run `run.bat` or `serve.bat` as normal.
 
@@ -126,4 +129,5 @@ http://localhost:8080/api/health
 The server uses `com.sun.net.httpserver.HttpServer` from the JDK, so no framework and
 no extra jar is required. Bodies are form-encoded; responses are JSON.
 
-Design notes for the viva: `docs/Java_Report.md`; questions: `docs/Viva_QA.md`.
+Design notes and implementation details: `docs/Java_Report.md`.
+

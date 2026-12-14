@@ -5,7 +5,7 @@
 // Local dev talks to the Java API on :8080; the hosted build (hosted/worker.js)
 // serves the same endpoints on the same origin as the page.
 const API_BASE = import.meta.env.VITE_API_URL
-  || (import.meta.env.DEV ? 'http://localhost:8080/api' : '/api')
+  || (import.meta.env.DEV ? 'http://localhost:8080/api' : '/backend')
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -53,6 +53,21 @@ function postForm(values) {
 export const api = {
   health: () => request('/health'),
 
+  tmdbSearch: async (query) => {
+    const response = await fetch(`/api/tmdb?q=${encodeURIComponent(query)}`)
+    const text = await response.text()
+    let data = null
+    try {
+      data = text ? JSON.parse(text) : null
+    } catch {
+      data = null
+    }
+    if (!response.ok) {
+      throw new ApiError(data?.error || `Movie search failed (HTTP ${response.status})`, response.status)
+    }
+    return data?.results || []
+  },
+
   movies: (params = {}) => request(`/movies?${new URLSearchParams(params)}`),
   movie: (movieId) => request(`/movies/${encodeURIComponent(movieId)}`),
 
@@ -77,3 +92,4 @@ export const api = {
   deleteReview: (reviewId, email) =>
     request(`/reviews/${reviewId}?email=${encodeURIComponent(email)}`, { method: 'DELETE' }),
 }
+

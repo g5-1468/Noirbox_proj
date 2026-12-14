@@ -1,5 +1,5 @@
 // Shared Markdown -> A4 PDF helper (headless Chrome).
-// Used by docs/build_reports_pdf.mjs and viva-prep/build_viva_pdf.mjs.
+// Used by docs/build_reports_pdf.mjs.
 //
 // Times New Roman 12 pt, 1.5 line spacing, headings 16 / 14 / 13 pt.
 // Images are embedded as base64, so each PDF works on its own.
@@ -225,3 +225,4 @@ export function buildPdf(mdPath, pdfPath, title) {
   )
   return { size: fs.statSync(pdfPath).size, figures: (html.match(/data:image\//g) || []).length }
 }
+

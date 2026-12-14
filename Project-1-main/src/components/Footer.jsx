@@ -30,7 +30,7 @@ export default function Footer() {
           />
         </a>
         <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
-          Some movie artwork and metadata are sourced from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+          Some movie artwork and metadata are sourced from TMDB. TMDB search uses a server-side API key when configured. This product is not endorsed or certified by TMDB.
         </p>
       </div>
       <p className="container muted" style={{ marginTop: 24, fontSize: 12 }}>
@@ -39,3 +39,4 @@ export default function Footer() {
     </footer>
   )
 }
+

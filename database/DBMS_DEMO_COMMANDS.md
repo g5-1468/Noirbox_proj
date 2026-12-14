@@ -6,9 +6,9 @@ Open the MySQL client (MySQL Workbench, or the command line):
 mysql -u root -p
 ```
 
-Type the password. Then run the steps below in this order. Each step says what the
-teacher will see. All commands are read-only until step 9; step 9 makes one booking and
-step 11 cancels it again, so the database is left as it was.
+Type the local MySQL password. Then run the steps below in order. The booking demo
+reduces the seat count and cancellation restores it. The cancelled booking and audit
+entries stay in the database as history.
 
 ---
 
@@ -74,9 +74,10 @@ Four functions: `fn_seat_category`, `fn_seat_price`, `fn_recommend_percent`,
 SHOW VARIABLES LIKE 'datadir';
 ```
 
-On this machine the answer is `C:\ProgramData\MySQL\MySQL Server 8.0\Data\`.
-Each table is one file inside `noirbox_db\`, for example `booking.ibd`.
-InnoDB keeps the rows, the indexes and the redo log in that folder.
+The path varies by computer. With `innodb_file_per_table` enabled, InnoDB usually stores
+each table's data and indexes in a `.ibd` file inside the `noirbox_db` subfolder. Check
+the setting and path on the computer where you are presenting; do not edit these files
+directly.
 
 ```sql
 SELECT table_name, data_length, index_length
@@ -98,8 +99,9 @@ UNION ALL SELECT 'booking_seat', COUNT(*) FROM booking_seat
 UNION ALL SELECT 'review',     COUNT(*) FROM review;
 ```
 
-12 movies, 309 shows, 5 users, 4 bookings and 6 booked seats after a fresh load. The
-show count is high because the sample data makes shows for three days in every theatre.
+After a fresh load, the sample data contains 12 movies and 309 shows. Booking totals can
+change during a demonstration. The show count is high because the sample data makes shows
+for three days in every theatre.
 
 ## Step 9 — look at real rows
 
@@ -250,3 +252,4 @@ mysql -u root -p < database/03_sample_data.sql
 mysql -u root -p < database/04_procedures_functions.sql
 mysql -u root -p < database/05_use_cases.sql
 ```
+

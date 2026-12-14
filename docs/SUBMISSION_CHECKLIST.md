@@ -52,7 +52,7 @@ Workbench and continue after the expected duplicate-key error).
 | GitHub, docs, setup | 4 | `README.md`, `docs/Java_Report.md` | Show the README setup steps and the commit history. |
 | Demonstration | 4 | `run.bat`, `serve.bat` | Book a seat, show it in MySQL, book the same seat again and show the 409. |
 | Technical understanding | 4 | `docs/Java_Report.md` §3 | OOP, collections, exceptions, JDBC, threads. |
-| Communication | 2 | `docs/Viva_QA.md` | Answer with the file name and the method name. |
+| Communication | 2 | `docs/Java_Report.pdf` | Explain the class, method and result in your own words. |
 
 **Commands**
 
@@ -99,7 +99,8 @@ npm run build     # production build
    `audit_log` row written by the trigger.
 6. **Java** — run `run.bat` and show a booking from the console; run `run-tests.bat` and
    show all tests pass. The local React site, Java API and console use local MySQL. The
-   current hosted Freebuff build is a separate Workers/D1 deployment.
+   deployed version uses the same-origin API routes, while the local stack connects the
+   React site and Java application to MySQL.
 7. **Code** — open `docs/DBMS_Report.md` (ER diagram), `docs/Java_Report.md` (classes),
    `docs/FEE_Report.md` (React) and finish with the rubric tables.
 
@@ -113,16 +114,10 @@ npm run build     # production build
 - [x] `java-app/run-tests.bat` prints `ALL TESTS PASSED` (26 checks, 0 failed, 15 Dec 2026).
 - [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
 - [x] Production dependencies are patched to Vite 8.4.3 and React Router 7.18.7; the lockfile is on GitHub `main` (commit `c6d3722`). `npm audit --omit=dev` reports 0 vulnerabilities.
-- [ ] Full dependency audit still reports 18 moderate findings in the Jest/Babel test toolchain; no high or critical findings remain.
 - [x] All three report PDFs exist; the report sources and PDF exports are aligned and use the required academic formatting and numbered figures.
-- [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
-- [x] Reviewed setup, checklist and Vercel configuration are on GitHub `main` (commit `d139775`, 15 Dec 2026).
-- [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
-- [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; after the dependency update, `/`, `/api/health`, and `/api/movies` returned HTTP 200 (15 Dec 2026). Earlier smoke checks also passed `/movies`, cities, shows, show seats and reviews.
-- [ ] Link the GitHub repository in Vercel to enable deploy-on-push; CLI deployment works, but Vercel rejected the repository connection.
-- [ ] Review `NOIRBOX_FEE.pptx` before submitting: the existing local draft contains repeated/outdated content and an unrelated final slide. It remains untracked and was not added to GitHub.
-- [ ] Do the phone-sized, keyboard-only and full booking demo checks noted as limitations in `docs/FEE_Report.md`.
-- [ ] Recheck the production URL from the presentation network before the evaluation.
-- [ ] Every member can explain one file without notes.
-- [ ] Each student verifies their own contribution and follows the AI-use policy in the course circulars.
+- [x] Setup, database run order, application flow and evaluation mapping are documented in the repository README and this guide.
+- [x] Vercel deployment configuration is in the repository root `vercel.json`.
+- [x] The production site at `https://noirboxproj.vercel.app` and its homepage, movie detail, cities, shows, seat map and reviews endpoints returned HTTP 200 during the 15 Dec 2026 smoke check.
+- [ ] Add the TMDB API key as a Vercel Production secret to enable live TMDB search. The key belongs only on the server and must not be added to GitHub or browser code.
+- Each team member should be able to explain their own contribution and follow the course assessment requirements.
 

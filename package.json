@@ -4,7 +4,7 @@
     "dev": "npm --prefix ./Project-1-main run dev",
     "build": "npm --prefix ./Project-1-main run build",
     "test": "npm --prefix ./Project-1-main test",
-    "reports": "node docs/build_reports_pdf.mjs",
-    "viva": "node viva-prep/build_viva_pdf.mjs"
+    "reports": "node docs/build_reports_pdf.mjs"
   }
 }
+

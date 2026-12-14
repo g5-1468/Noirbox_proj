@@ -41,4 +41,5 @@ fee per ticket; 136 seats per show. Cities and theatres come from the database, 
 navbar selection matches the stored slugs (`mumbai`, `pvr-palladium`, …).
 
 Project documentation: `../docs/DBMS_Report.md`, `../docs/Java_Report.md`,
-`../docs/Viva_QA.md`.
+`../docs/Java_Report.md`.
+

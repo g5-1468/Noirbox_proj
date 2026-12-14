@@ -13,6 +13,7 @@ out/
 .env
 .env.*
 !.env.example
+java-app/config/db.properties
 
 # IDE / OS junk
 .idea/
@@ -30,6 +31,13 @@ desktop.ini
 
 # Project-specific generated / disposable files
 java-app/sources.txt
+NOIRBOX_FEE.pptx
+NOIRBOX_Reports.zip
+add_fee_slides.py
+add_submitted.py
+add_whatsapp_slide.py
+build_fee_ppt.py
+noirbox_teardown.sql
 java-app/out-test/
 java-app/test-sources.txt
 out-test/

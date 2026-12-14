@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import EmptyState, { Loader } from '../components/EmptyState'
 import MovieGrid from '../components/MovieGrid'
+import { api } from '../api'
 import { useApp } from '../context/AppContext'
 
 export default function Movies() {
@@ -11,11 +12,31 @@ export default function Movies() {
   const [language, setLanguage] = useState('all')
   const [rating, setRating] = useState('all')
   const [sort, setSort] = useState('popularity')
+  const [tmdbSearch, setTmdbSearch] = useState({ query: '', results: [] })
 
   useEffect(() => {
     const q = params.get('q')
     if (q) setSearchQuery(q)
   }, [params, setSearchQuery])
+
+  useEffect(() => {
+    const query = searchQuery.trim()
+    if (import.meta.env.DEV || query.length < 2) return undefined
+
+    let active = true
+    const timer = window.setTimeout(() => {
+      api.tmdbSearch(query)
+        .then((results) => active && setTmdbSearch({ query, results }))
+        .catch(() => active && setTmdbSearch({ query, results: [] }))
+    }, 350)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [searchQuery])
+
+  const tmdbResults = tmdbSearch.query === searchQuery.trim() ? tmdbSearch.results : []
 
   const genres = useMemo(
     () => [...new Set(movies.flatMap((m) => m.genres))].sort(),
@@ -89,6 +110,32 @@ export default function Movies() {
       ) : (
         <EmptyState title="No movies found" message="Try another genre, language, or search term." />
       )}
+      {tmdbResults.length > 0 ? (
+        <section className="section" aria-labelledby="tmdb-discovery-title">
+          <h2 className="section-title" id="tmdb-discovery-title">More from TMDB</h2>
+          <p className="muted">Movie discovery results from The Movie Database.</p>
+          <div className="movie-grid">
+            {tmdbResults.map((movie) => (
+              <article className="movie-card" key={movie.id}>
+                <div className="poster-wrap">
+                  {movie.poster ? (
+                    <img src={movie.poster} alt={movie.title} loading="lazy" />
+                  ) : (
+                    <div className="poster-placeholder" aria-label="Poster unavailable" />
+                  )}
+                  {movie.rating > 0 ? <span className="rating-badge">★ {movie.rating.toFixed(1)}</span> : null}
+                </div>
+                <div className="card-body">
+                  <h3>{movie.title}</h3>
+                  <div className="card-meta">{movie.year || 'Release date unavailable'} · TMDB</div>
+                  {movie.overview ? <p className="muted">{movie.overview}</p> : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </section>
   )
 }
+

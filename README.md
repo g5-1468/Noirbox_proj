@@ -1,7 +1,6 @@
 # NOIRBOX — Online Movie Ticket Booking System
 
-**Vercel production website:** <https://noirboxproj.vercel.app>
-**Freebuff hosted backend/site:** <https://noirbox-cinema-g6br4p.freebuff.site>
+**Live production website:** <https://noirboxproj.vercel.app>
 
 One project, four parts: the project overview, then the DBMS part, the Java part and the
 Front End part.
@@ -103,8 +102,7 @@ noirbox_proj/
 ├── java-app/         Java console program + REST API  -> 25CSE0202
 ├── database/         MySQL schema, data, procedures   -> 24CSE0209
 ├── docs/             three reports, PDFs, screenshots
-├── hosted/           production build of the live site
-└── noirbox_basic/    small console Java version (practice)
+└── hosted/           production API implementation
 ```
 
 ## How to run
@@ -436,14 +434,14 @@ HTTP 409 and the page asks for other seats.
   Run with `npm test`.
 - **Performance:** lazy loading per page, `useMemo` for filtered lists and totals,
   `useCallback` for handlers, and images with a fixed size so the page does not jump.
-- **Deployment:** the Freebuff hosted version uses `hosted/worker.js` with Cloudflare
-  Workers and D1. It is a separate hosted backend from the Java/JDBC/MySQL academic stack.
-  `vercel.json` configures Vercel to build and serve the React frontend, proxy `/api/*` to
-  the current hosted API, and route page URLs to the SPA. The frontend is on Vercel while
-  the production API and database remain on the configured hosted service. Local
-  development defaults to the Java API on port 8080. The current Vercel production build
-  was uploaded from the CLI. Vercel could not connect this project to the GitHub repository,
-  so future GitHub pushes will need a manual Vercel deploy until that integration is linked.
+- **Deployment:** the single production entry point is
+  <https://noirboxproj.vercel.app>. The browser calls same-origin `/backend` routes;
+  Vercel forwards them to the configured hosted REST API. For DBMS and Java evaluation,
+  run the React site with the Java API on port 8080 and the local MySQL database. The
+  hosted demo data is separate from the local evaluation database. Vercel's
+  `api/tmdb.js` endpoint performs movie searches with a server-side TMDB key; configure
+  `TMDB_API_KEY` in Vercel without exposing it in browser code. The proxy reads its
+  hosted REST API base address from the server-side `NOIRBOX_API_ORIGIN` setting.
 
 ## Mapping to the evaluation criteria
 
