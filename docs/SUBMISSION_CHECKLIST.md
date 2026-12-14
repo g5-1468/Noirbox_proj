@@ -120,6 +120,8 @@ npm run build     # production build
 - [x] Vercel frontend build and API proxy configuration is in the repository root `vercel.json`.
 - [x] Vercel production deployment is ready at `https://noirboxproj.vercel.app`; after the dependency update, `/`, `/api/health`, and `/api/movies` returned HTTP 200 (15 Dec 2026). Earlier smoke checks also passed `/movies`, cities, shows, show seats and reviews.
 - [ ] Link the GitHub repository in Vercel to enable deploy-on-push; CLI deployment works, but Vercel rejected the repository connection.
+- [ ] Review `NOIRBOX_FEE.pptx` before submitting: the existing local draft contains repeated/outdated content and an unrelated final slide. It remains untracked and was not added to GitHub.
+- [ ] Do the phone-sized, keyboard-only and full booking demo checks noted as limitations in `docs/FEE_Report.md`.
 - [ ] Recheck the production URL from the presentation network before the evaluation.
 - [ ] Every member can explain one file without notes.
 - [ ] Each student verifies their own contribution and follows the AI-use policy in the course circulars.
