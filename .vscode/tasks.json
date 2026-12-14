@@ -32,6 +32,18 @@
       "problemMatcher": []
     },
     {
+      "label": "NOIRBOX: start API + website",
+      "dependsOn": ["Java: run API", "Website: dev server"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Database: rebuild local (drops noirbox_db)",
+      "type": "shell",
+      "command": "database\\load_db.bat",
+      "problemMatcher": []
+    },
+    {
       "label": "Java: run tests",
       "type": "shell",
       "command": "java-app\\run-tests.bat",
@@ -45,3 +57,4 @@
     }
   ]
 }
+

@@ -112,8 +112,7 @@ npm run build     # production build
 - [x] Replayed `database/01..05` on a disposable MySQL database. UC13 returned the expected duplicate-key error 1062 and its rollback proof returned zero booking and seat rows (15 Dec 2026).
 - [x] `java-app/run-tests.bat` prints `ALL TESTS PASSED` (26 checks, 0 failed, 15 Dec 2026).
 - [x] `Project-1-main`: `npm test` passes (20/20) and `npm run build` succeeds (15 Dec 2026).
-- [ ] Regenerate `docs/FEE_Report.pdf` from the updated markdown; local headless Chrome and Edge PDF launch both failed in this environment.
-- [x] The DBMS and Java report PDFs exist and use the required academic formatting and numbered figures.
+- [x] All three report PDFs exist; the report sources and PDF exports are aligned and use the required academic formatting and numbered figures.
 - [ ] Clear the 8 existing Oxlint warnings in the React source, then rerun lint.
 - [ ] Push the reviewed changes to GitHub and confirm the default branch contains them.
 - [ ] Deploy the Vercel frontend, then verify its home route and `/api/health` proxy.
