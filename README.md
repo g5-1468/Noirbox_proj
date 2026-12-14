@@ -1,6 +1,7 @@
 # NOIRBOX — Online Movie Ticket Booking System
 
-**Live website:** <https://noirbox-cinema-g6br4p.freebuff.site>
+**Current hosted website:** <https://noirbox-cinema-g6br4p.freebuff.site>
+**Vercel frontend:** configured in `vercel.json` (requires a linked Vercel account to deploy).
 
 One project, four parts: the project overview, then the DBMS part, the Java part and the
 Front End part.
@@ -27,8 +28,8 @@ and the manager can read revenue and occupancy reports.
 - **Seat prices follow the row.** Premium rows cost more, Normal rows cost less, and a
   small convenience fee is added to each ticket.
 - **Every seat change is logged** by a database trigger.
-- **One database for all three subjects.** The website, the Java console program and the
-  Java API all use the same MySQL database.
+- **Shared local academic stack.** On a laptop, the website and Java console/API use the
+  same local MySQL database through the Java API.
 
 ## Contributors
 
@@ -71,7 +72,7 @@ testing and reports.
                             |  HTTP request: /api/...
                             v
             +-------------------------------+
-            | JAVA API                      |   Java part  (25CSE0202)
+            | JAVA API (local academic run) |   Java part  (25CSE0202)
             | java-app/                     |
             | checks the rules, saves data  |
             +---------------+---------------+
@@ -435,9 +436,12 @@ HTTP 409 and the page asks for other seats.
   Run with `npm test`.
 - **Performance:** lazy loading per page, `useMemo` for filtered lists and totals,
   `useCallback` for handlers, and images with a fixed size so the page does not jump.
-- **Deployment:** the production build is served at
-  <https://noirbox-cinema-g6br4p.freebuff.site>. The API base URL comes from an
-  environment variable, so the same build works on a laptop and on the live site.
+- **Deployment:** the Freebuff hosted version uses `hosted/worker.js` with Cloudflare
+  Workers and D1. It is a separate hosted backend from the Java/JDBC/MySQL academic stack.
+  `vercel.json` configures Vercel to build and serve the React frontend, proxy `/api/*` to
+  the current hosted API, and route page URLs to the SPA. The frontend is on Vercel while
+  the production API and database remain on the configured hosted service. Local
+  development defaults to the Java API on port 8080.
 
 ## Mapping to the evaluation criteria
 
@@ -460,3 +464,4 @@ cd Project-1-main && npm run build      # production build
 The Java API must run on port 8080 for the site to show live data.
 
 ---
+

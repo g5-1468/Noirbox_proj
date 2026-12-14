@@ -36,7 +36,10 @@ SELECT seats_available FROM movie_show WHERE show_id = 22;
 CALL sp_theatre_report('Mumbai');
 ```
 
-Add one screenshot per use case to the report (folder `docs/screenshots/`).
+The repository includes `docs/screenshots/UC01.png` through `UC17.png`; the report
+contains the corresponding evidence. UC13 intentionally shows error 1062, then proves
+the transaction rollback. Run that use-case file with `mysql --force` (or execute in
+Workbench and continue after the expected duplicate-key error).
 
 ---
 
@@ -94,8 +97,9 @@ npm run build     # production build
    and removes it from the selection.
 5. **Database** — in MySQL, show the new `booking`, `booking_seat` rows and the
    `audit_log` row written by the trigger.
-6. **Java** — stop the site talking to MySQL-in-the-browser; run `run.bat` and show the
-   same booking from the console; run `run-tests.bat` and show all tests pass.
+6. **Java** — run `run.bat` and show a booking from the console; run `run-tests.bat` and
+   show all tests pass. The local React site, Java API and console use local MySQL. The
+   current hosted Freebuff build is a separate Workers/D1 deployment.
 7. **Code** — open `docs/DBMS_Report.md` (ER diagram), `docs/Java_Report.md` (classes),
    `docs/FEE_Report.md` (React) and finish with the rubric tables.
 
@@ -103,11 +107,15 @@ npm run build     # production build
 
 ## 5. Before you submit
 
-- [ ] `database/01..05` run without error on a clean MySQL.
+- [x] Database schema, trigger, sample-data and stored-program setup completed against the local MySQL instance.
+- [x] `docs/screenshots/UC01.png` through `UC17.png` are present.
+- [ ] Run `database/05_use_cases.sql` using `mysql --force`; verify UC13's expected error 1062 is followed by zero rows from its rollback proof.
 - [ ] `java-app/run-tests.bat` prints `ALL TESTS PASSED`.
 - [ ] `Project-1-main`: `npm test` passes and `npm run build` succeeds.
-- [ ] Report PDFs exported (Times New Roman, 1.5 spacing, numbered figures).
-- [ ] Screenshots added for each DBMS use case.
-- [ ] GitHub repository is public and the latest commit is today's.
-- [ ] All team members can open the live URL and the repo link.
+- [x] Report PDFs are exported; DBMS report uses the required academic formatting and numbered figures.
+- [ ] Push the reviewed changes to GitHub and confirm the default branch contains them.
+- [ ] Deploy the Vercel frontend, then verify its home route and `/api/health` proxy.
+- [ ] Confirm the hosted URL works from the presentation network.
 - [ ] Every member can explain one file without notes.
+- [ ] Each student verifies their own contribution and follows the AI-use policy in the course circulars.
+

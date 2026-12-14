@@ -413,10 +413,12 @@ Caption: The front-end test results.
 
 ## 4.13 Build and deployment
 
-`npm run build` wrote the production files with hashed names and a smaller first load,
-because each page is its own file. The same build is served at the public address, where the
-API paths answer on the same host. `VITE_API_URL` sets the API address, so one build can
-point at the local Java server or at the deployed service with no code change.
+`npm run build` writes the production files with hashed names and a smaller first load,
+because each page is its own file. Local builds use the Java API at port 8080. The existing
+Freebuff deployment is a separate Cloudflare Worker + D1 service, so it shares the REST
+contract but not the local MySQL database. The root `vercel.json` configures a Vercel
+frontend build and proxies `/api/*` to the current Freebuff service; a Vercel account link
+and production deployment are still required before calling that deployment complete.
 
 ## 4.14 Limitations
 
@@ -432,8 +434,9 @@ The website shows every page of the booking flow and keeps one price rule across
 the summary and the ticket. The seat map reports what the database holds, refreshes every
 five seconds and names a seat that another viewer took. The forms check their values before
 they send a request. The pages handle loading, data, empty and error states, and the twenty
-checks pass. The site is built with Vite, deployed at a public address, and runs against the
-same Java API and database as the other two parts.
+checks pass. In local academic use, the site runs against the Java API and MySQL. The
+existing hosted Freebuff version uses a separate Worker/D1 backend; the Vercel deployment
+is configured in the repository but remains pending account authorization and verification.
 
 # References
 
@@ -461,3 +464,4 @@ Figures 2 to 7 show the site served by Vite against the Java API and MySQL, capt
 December 2026 at 1200 by 850 pixels. Table 4 reports the test run on the same project. The
 cover follows the Department of Computer Science and Engineering circular dated 3 November
 2026.
+
